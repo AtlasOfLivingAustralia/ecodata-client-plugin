@@ -234,6 +234,7 @@ ecodata.forms.maps.featureMap = function (options) {
             showFitBoundsToggle: true,
             allowSearchLocationByAddress: false,
             allowSearchRegionByAddress: false,
+            repairGeometry: !config.readonly,
             style: DRAWN_LAYER_STYLE,
             drawOptions: config.readonly ?
                 {
@@ -804,10 +805,12 @@ ecodata.forms.maps.showMapInModal = function(options) {
             $ok.one('click', okPressed);
         }
         else {
+            let returnValue = false;
             if (options.okCallback) {
-                options.okCallback(self.featureMapInstance);
+                returnValue = options.okCallback(self.featureMapInstance);
             }
-            $modal.modal('hide');
+
+            returnValue && $modal.modal('hide');
         }
     }
     $ok.one('click', okPressed);
