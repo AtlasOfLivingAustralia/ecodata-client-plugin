@@ -98,7 +98,7 @@ dependencies {
 
 
     if (!inplace) {
-        implementation ("org.grails.plugins:ala-map-plugin:5.0-SNAPSHOT") {
+        implementation ("org.grails.plugins:ala-map-plugin:5.0") {
             exclude group: 'com.bertramlabs.plugins', module: 'asset-pipeline-grails'
         }
     }
