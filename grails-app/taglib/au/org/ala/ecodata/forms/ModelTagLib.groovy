@@ -86,6 +86,7 @@ class ModelTagLib {
 
         LayoutRenderContext ctx = new LayoutRenderContext(out:out, parentView:'', dataContext: 'data', span:LAYOUT_COLUMNS, attrs:attrs)
 
+        ctx.out << md.licences([:])
         ctx.out << """<div class="model-form" data-bind="withContext:{\$context:\$context, \$config:\$config}">"""
         viewModelItems(attrs.model?.viewModel, ctx)
         ctx.out << """</div>"""
@@ -458,7 +459,7 @@ class ModelTagLib {
 
     // -------- validation declarations --------------------
     def isRequired(LayoutRenderContext ctx, Map model, edit) {
-        Map dataModel = ctx.dataModel
+        Map dataModel = ctx.dataModel ?: findDataModelItemForModel(ctx, model)
         isRequired(dataModel, model, edit)
     }
 
