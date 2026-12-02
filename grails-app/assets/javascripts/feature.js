@@ -197,7 +197,6 @@ ecodata.forms.maps.featureMap = function (options) {
             baseLayersName: 'Open Layers',
             showReset: true,
             singleMarker: false,
-            zoomToObject: false,
             markerZoomToMax: true,
             singleDraw: false,
             selectedStyle: {},
@@ -236,6 +235,7 @@ ecodata.forms.maps.featureMap = function (options) {
             allowSearchRegionByAddress: false,
             repairGeometry: !config.readonly,
             style: DRAWN_LAYER_STYLE,
+            zoomToObject: !!config.readonly,// allow zoom in readonly mode, but not in edit mode
             drawOptions: config.readonly ?
                 {
                     polyline: false,
