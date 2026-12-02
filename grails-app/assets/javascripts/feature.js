@@ -192,7 +192,7 @@ ecodata.forms.maps.featureMap = function (options) {
             allowPolygons: true,
             allowPoints: true,
             allowCircles: true,
-            markerOrShapeNotBoth: true,
+            markerOrShapeNotBoth: false,
             useMyLocation: false,
             baseLayersName: 'Open Layers',
             showReset: true,
