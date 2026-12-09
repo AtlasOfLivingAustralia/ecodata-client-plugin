@@ -2,6 +2,7 @@ package au.org.ala.ecodata.forms
 
 import grails.testing.web.taglib.TagLibUnitTest
 import groovy.json.JsonSlurper
+import groovy.xml.XmlSlurper
 
 //import grails.test.mixin.TestFor
 import spock.lang.Specification
