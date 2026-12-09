@@ -1205,7 +1205,7 @@ function orEmptyArray(v) {
 
         self.downloadTemplate = function() {
             // Download a blank template if we are appending, otherwise download a template containing the existing data.
-            const includeData = self.appendTableRows();
+            const includeData = !self.appendTableRows();
             downloadTemplateWithOptions(includeData, true, userAddedRows);
         }
 
