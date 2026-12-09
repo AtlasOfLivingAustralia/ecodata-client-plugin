@@ -192,12 +192,11 @@ ecodata.forms.maps.featureMap = function (options) {
             allowPolygons: true,
             allowPoints: true,
             allowCircles: true,
-            markerOrShapeNotBoth: true,
+            markerOrShapeNotBoth: false,
             useMyLocation: false,
             baseLayersName: 'Open Layers',
             showReset: true,
             singleMarker: false,
-            zoomToObject: false,
             markerZoomToMax: true,
             singleDraw: false,
             selectedStyle: {},
@@ -234,7 +233,9 @@ ecodata.forms.maps.featureMap = function (options) {
             showFitBoundsToggle: true,
             allowSearchLocationByAddress: false,
             allowSearchRegionByAddress: false,
+            repairGeometry: !config.readonly,
             style: DRAWN_LAYER_STYLE,
+            zoomToObject: !!config.readonly,// allow zoom in readonly mode, but not in edit mode
             drawOptions: config.readonly ?
                 {
                     polyline: false,
@@ -451,6 +452,15 @@ ecodata.forms.maps.featureMap = function (options) {
         });
 
         featureCollection.features = featureList;
+        if (!ALA.MapUtils.validateGeoJSON(featureCollection)) {
+            featureCollection = ALA.MapUtils.repairGeoJSON(featureCollection);
+            if (!ALA.MapUtils.validateGeoJSON(featureCollection)) {
+                alert("The geometry is invalid. It cannot be used as attempting to correct it has not fixed the problem.");
+                return;
+            }
+        }
+
+        self.clearProperties(featureCollection);
         // Leaflet geoman plugin can handle MultiPolygon
         self.setGeoJSON(featureCollection);
     };
@@ -795,10 +805,12 @@ ecodata.forms.maps.showMapInModal = function(options) {
             $ok.one('click', okPressed);
         }
         else {
+            let returnValue = false;
             if (options.okCallback) {
-                options.okCallback(self.featureMapInstance);
+                returnValue = options.okCallback(self.featureMapInstance);
             }
-            $modal.modal('hide');
+
+            returnValue && $modal.modal('hide');
         }
     }
     $ok.one('click', okPressed);

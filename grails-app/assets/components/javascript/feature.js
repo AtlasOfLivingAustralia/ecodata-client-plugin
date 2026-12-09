@@ -40,12 +40,18 @@ ko.components.register('feature', {
         self.ok = function (map) {
 
             var geoJson = map.getGeoJSON();
+            if (ALA.MapUtils.validateGeoJSON(geoJson)) {
+                _.each(geoJson.features || [], function (feature) {
+                    delete feature.layer;
+                });
 
-            _.each(geoJson.features || [], function (feature) {
-                delete feature.layer;
-            });
-
-            model(geoJson);
+                model(geoJson);
+                return true;
+            }
+            else  {
+                bootbox.alert("Geometry is invalid. Please edit the geometry and try again.");
+                return false;
+            }
         };
 
         self.showMap = function() {
