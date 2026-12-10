@@ -1188,9 +1188,7 @@ function orEmptyArray(v) {
                 const data = ko.mapping.toJS(self(), toIgnore);
                 params.data = JSON.stringify(data);
             }
-            if (formVersion) {
-                params.formVersion = formVersion;
-            }
+
             const url = config.excelOutputTemplateUrl;
 
             return $.fileDownload(url, {
