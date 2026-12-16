@@ -210,7 +210,7 @@ ecodata.forms.maps.featureMap = function (options) {
             simplifyImportedShapes: true,
             draggableMarkers: false,
             simplifyOptions: {
-                tolerance: 0.0001
+                tolerance: 0.00001
             },
             addMarker: true,
             shapeOptions: {
