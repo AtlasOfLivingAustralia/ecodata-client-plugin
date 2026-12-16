@@ -181,6 +181,11 @@ ecodata.forms.maps.featureMap = function (options) {
         fillOpacity: 0.2,
         color: "#0f0"
     }, PRECISION = 8;
+    var INVALID_LAYER_STYLE = {
+        color: '#f00',
+        fillOpacity: 0.2,
+        weight: 3
+    };
 
 
 
@@ -301,10 +306,6 @@ ecodata.forms.maps.featureMap = function (options) {
         self.drawnItems.on({
             'layeradd': function (e) {
                 var layer = e.layer;
-                if (layer.setStyle) {
-                    layer.setStyle(DRAWN_LAYER_STYLE);
-                }
-
                 var feature = createEditableSiteModel(layer);
                 self.editableSites.push(feature);
             },
@@ -425,8 +426,6 @@ ecodata.forms.maps.featureMap = function (options) {
         if (layer.setStyle) {
             if (layer._originalStyle)
                 layer.setStyle(layer._originalStyle);
-            else
-                layer.setStyle(PLANNING_LAYER_STYLE);
         } else if (layer.setOpacity) {
             if (layer._originalOpacity)
                 layer.setOpacity(layer._originalOpacity);
@@ -440,29 +439,35 @@ ecodata.forms.maps.featureMap = function (options) {
     }
 
     self.copyFeature = function (feature) {
-        var featureCollection = ALA.MapUtils.toFeatureCollection(turf.clone(feature)),
-            features = featureCollection.features,
-            featureList = [];
+        try {
+            var featureCollection = ALA.MapUtils.toFeatureCollection(turf.clone(feature)),
+                features = featureCollection.features,
+                featureList = [];
 
-        features.forEach(function (feature) {
-            // forcefully assign new featureId
-            self.assignFeatureId(null, feature, true);
-            delete feature.layer;
-            featureList.push(feature)
-        });
+            features.forEach(function (feature) {
+                // forcefully assign new featureId
+                self.assignFeatureId(null, feature, true);
+                delete feature.layer;
+                featureList.push(feature)
+            });
 
-        featureCollection.features = featureList;
-        if (!ALA.MapUtils.validateGeoJSON(featureCollection)) {
-            featureCollection = ALA.MapUtils.repairGeoJSON(featureCollection);
+            featureCollection.features = featureList;
             if (!ALA.MapUtils.validateGeoJSON(featureCollection)) {
-                alert("The geometry is invalid. It cannot be used as attempting to correct it has not fixed the problem.");
-                return;
+                featureCollection = ALA.MapUtils.repairGeoJSON(featureCollection);
+                if (!ALA.MapUtils.validateGeoJSON(featureCollection)) {
+                    alert("The geometry is invalid. It cannot be used as attempting to correct it has not fixed the problem.");
+                    return;
+                }
             }
-        }
 
-        self.clearProperties(featureCollection);
-        // Leaflet geoman plugin can handle MultiPolygon
-        self.setGeoJSON(featureCollection);
+            self.clearProperties(featureCollection);
+            // Leaflet geoman plugin can handle MultiPolygon
+            self.setGeoJSON(featureCollection);
+        }
+        catch (e) {
+            console.error("Error copying feature", e);
+            alert("Copying the feature failed. Fix the site using external GIS software before using it. Error message -" + e.message);
+        }
     };
 
     self.copyEnabled = function(feature) {
@@ -659,11 +664,10 @@ ecodata.forms.maps.featureMap = function (options) {
 
             self.selectableSitesLayer = L.geoJson(selectableFeatures,
                 {
-                    style: PLANNING_LAYER_STYLE,
+                    style: setLayerStyleByCategory,
                     // to create circle and marker layer
                     pointToLayer: function(feature, latlng) {
                         var layer = self.pointToLayerCircleSupport(feature, latlng);
-                        setLayerStyleByCategory(layer);
                         return layer;
                     },
                     onEachFeature: function (f, layer) {
@@ -679,7 +683,6 @@ ecodata.forms.maps.featureMap = function (options) {
                         // we do not want the user to be able to edit, delete, drag, cut or rotate features in the selectable layer.
                         layer && layer.pm && layer.pm.setOptions({allowEditing: false, allowRemoval: false,
                             allowRotation: false, allowCutting: false, draggable: false});
-                        setLayerStyleByCategory(layer);
                     }
                 }
             );
@@ -707,15 +710,18 @@ ecodata.forms.maps.featureMap = function (options) {
     }
 
     /**
-     * Layer style based on site category
-     * @param layer
+     * Returns styling of GeoJSON based on site category
+     * @param geoJSON
      */
-    function setLayerStyleByCategory (layer) {
-        if (layer && layer.feature && layer.feature.properties && layer.setStyle) {
-            if (layer.feature.properties.isPlanningSite)
-                layer.setStyle(PLANNING_LAYER_STYLE)
+    function setLayerStyleByCategory (geoJSON) {
+        if (ALA.MapUtils.validateGeoJSON(geoJSON)) {
+            if (geoJSON && geoJSON.properties && geoJSON.properties.isPlanningSite)
+                return PLANNING_LAYER_STYLE;
             else
-                layer.setStyle(DRAWN_LAYER_STYLE)
+                return DRAWN_LAYER_STYLE;
+        }
+        else {
+            return INVALID_LAYER_STYLE;
         }
     }
 
